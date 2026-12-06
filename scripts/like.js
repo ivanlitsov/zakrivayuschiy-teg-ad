@@ -1,41 +1,27 @@
-/* этот скрипт использует такие имена классов:
-✦ like-icon — для svg-иконки анимированного сердца
-✦ card__like-button — для кнопки Like рядом с иконкой
-✦ card__icon-button — для кнопки, оборачивающей иконку
-✦ card__icon-button — для кнопки, оборачивающей иконку
-✦ is-liked — для обозначения состояния лайкнутой иконки в виде сердца
-✦ button__text — для обозначения текстового элемента внутри кнопки
-Если эти классы поменять в HTML, скрипт перестанет работать. Будьте аккуратны.
-*/
+document.querySelectorAll('.card').forEach((card) => {
+  const heart = card.querySelector('.like-icon');
+  const iconButton = card.querySelector('.card__icon-button');
+  const likeButton = card.querySelector('.card__like-button');
+  const buttonText = likeButton.querySelector('.button__text');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let textTimer;
 
-const likeHeartArray = document.querySelectorAll('.like-icon');
-const likeButtonArray = document.querySelectorAll('.card__like-button');
-const iconButtonArray = document.querySelectorAll('.card__icon-button');
+  function toggleLike() {
+    const liked = heart.classList.toggle('is-liked');
+    const label = liked ? 'Unlike' : 'Like';
 
-iconButtonArray.forEach((iconButton, index) => {
-  iconButton.onclick = () =>
-    toggleIsLiked(likeHeartArray[index], likeButtonArray[index]);
-});
+    iconButton.setAttribute('aria-pressed', String(liked));
+    clearTimeout(textTimer);
 
-likeButtonArray.forEach((button, index) => {
-  button.onclick = () => toggleIsLiked(likeHeartArray[index], button);
-});
-
-function toggleIsLiked(heart, button) {
-  heart.classList.toggle('is-liked');
-  setButtonText(heart, button);
-}
-
-function setButtonText(heart, button) {
-  if ([...heart.classList].includes('is-liked')) {
-    setTimeout(
-      () => (button.querySelector('.button__text').textContent = 'Unlike'),
-      500
-    );
-  } else {
-    setTimeout(
-      () => (button.querySelector('.button__text').textContent = 'Like'),
-      500
-    );
+    if (reducedMotion.matches) {
+      buttonText.textContent = label;
+    } else {
+      textTimer = setTimeout(() => {
+        buttonText.textContent = label;
+      }, 500);
+    }
   }
-}
+
+  iconButton.addEventListener('click', toggleLike);
+  likeButton.addEventListener('click', toggleLike);
+});
